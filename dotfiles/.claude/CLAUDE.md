@@ -54,7 +54,7 @@ to any other command that turns out to be a fish function (`functions <name>` sh
   `git switch --no-track -c <name> origin/main`: I rely on `push.autoSetupRemote`, which only
   works on a branch with no upstream. Without `--no-track` the branch tracks `origin/main` and
   my `git push` fails. Check that `git branch -vv` shows no `[origin/main]`.
-- Mark AI-assisted work with the generic trailer `Assisted-by: AI <noreply@ai-assistant>`
+- Mark AI-assisted work with the generic trailer `Assisted-by: AI <noreply@ai-assistant>`:
   never name the tool or model, and never use `Co-authored-by`.
 
 ## This machine
@@ -70,3 +70,9 @@ comes first on `PATH`.
   USB hotplug, so physically replug if wedged.
 - pinentry is `pinentry-curses` — it can't render over a TUI (e.g. lazygit), so warm the PIN
   cache in a plain shell first.
+
+## Private additions
+
+Work-specific rules, if present (absent on public-only machines):
+
+@~/.claude/work.md

@@ -19,6 +19,11 @@ Targets can also be run individually: `make restore`, `make install`,
 `make settings`, `make gpg`. `make backup` copies your live dotfiles back into
 `dotfiles/`; `make clean` backs up then removes them from `$HOME`.
 
+### Private overlay (optional)
+If `$(PRIVATE_DIR)` (default `~/repos/headless-linux-config-private`) has an
+`overlay.mk`, `backup`/`restore`/`clean` also handle the paths it lists in
+`PRIVATE_DOTFILES`, stored under that repo's `dotfiles/`. Without it, nothing changes.
+
 ## Clipboard & links over SSH (OSC 52)
 A headless box has no clipboard of its own, so copy/paste is routed to the
 **host terminal** via the OSC 52 escape sequence over SSH. This needs a

@@ -14,9 +14,16 @@ DOTFILES = \
     .config/nvim \
     .local/bin/osc52-copy \
     .local/bin/git-credential-org \
+    .config/git/hooks \
     .claude/CLAUDE.md
 
 BACKUP_DIR = dotfiles
+
+# Optional private overlay: a sibling repo with the same dotfiles/ layout and an
+# overlay.mk that sets PRIVATE_DOTFILES (and any extra targets). Absent → no-op.
+PRIVATE_DIR ?= $(HOME)/repos/headless-linux-config-private
+PRIVATE_DOTFILES =
+-include $(PRIVATE_DIR)/overlay.mk
 
 
 # Print section header
@@ -27,44 +34,44 @@ define print_header
 	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 endef
 
+# Copy a list of $HOME-relative paths between two roots: $(1)=list $(2)=src $(3)=dst
+define copy_list
+	@for file in $(1); do \
+		src="$(2)/$$file"; \
+		dest="$(3)/$$file"; \
+		if [ -e "$$src" ]; then \
+			mkdir -p "$$(dirname $$dest)"; \
+			if [ -d "$$src" ]; then \
+				cp -av "$$src" "$$(dirname $$dest)"; \
+			else \
+				cp -v "$$src" "$$dest"; \
+			fi \
+		else \
+			echo "⚠️  Warning: $$src not found. Skipping."; \
+		fi \
+	done
+endef
+
 
 # Targets
 all: restore install settings gpg
 
 backup:
 	$(call print_header,💾 Backing up dotfiles to '$(BACKUP_DIR)'...)
-	@for file in $(DOTFILES); do \
-		src="$(HOME)/$$file"; \
-		dest="$(BACKUP_DIR)/$$file"; \
-		if [ -e "$$src" ]; then \
-			mkdir -p "$$(dirname $$dest)"; \
-			if [ -d "$$src" ]; then \
-				cp -av "$$src" "$$(dirname $$dest)"; \
-			else \
-				cp -v "$$src" "$$dest"; \
-			fi \
-		else \
-			echo "⚠️  Warning: $$src not found. Skipping."; \
-		fi \
-	done
+	$(call copy_list,$(DOTFILES),$(HOME),$(BACKUP_DIR))
+ifneq ($(strip $(PRIVATE_DOTFILES)),)
+	$(call print_header,🔒 Backing up private overlay to '$(PRIVATE_DIR)/dotfiles'...)
+	$(call copy_list,$(PRIVATE_DOTFILES),$(HOME),$(PRIVATE_DIR)/dotfiles)
+endif
 	@echo "✅ Backup finished."
 
 restore:
 	$(call print_header,🚚 Restoring dotfiles to $(HOME)...)
-	@for file in $(DOTFILES); do \
-		src="$(BACKUP_DIR)/$$file"; \
-		dest="$(HOME)/$$file"; \
-		if [ -e "$$src" ]; then \
-			mkdir -p "$$(dirname $$dest)"; \
-			if [ -d "$$src" ]; then \
-				cp -av "$$src" "$$(dirname $$dest)"; \
-			else \
-				cp -v "$$src" "$$dest"; \
-			fi \
-		else \
-			echo "⚠️  Warning: $$src not found. Skipping."; \
-		fi \
-	done
+	$(call copy_list,$(DOTFILES),$(BACKUP_DIR),$(HOME))
+ifneq ($(strip $(PRIVATE_DOTFILES)),)
+	$(call print_header,🔒 Restoring private overlay from '$(PRIVATE_DIR)/dotfiles'...)
+	$(call copy_list,$(PRIVATE_DOTFILES),$(PRIVATE_DIR)/dotfiles,$(HOME))
+endif
 	@chmod +x "$(HOME)/.local/bin/osc52-copy" 2>/dev/null || true
 	@echo "✅ Dotfiles restored successfully."
 
@@ -133,7 +140,7 @@ rust:
 
 clean: backup
 	$(call print_header,🧹 Removing configuration files...)
-	@for file in $(DOTFILES); do \
+	@for file in $(DOTFILES) $(PRIVATE_DOTFILES); do \
 		target="$(HOME)/$$file"; \
 		if [ -e "$$target" ]; then \
 			if [ -d "$$target" ]; then \
