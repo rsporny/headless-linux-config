@@ -5,6 +5,17 @@ function gh --wraps gh --description 'gh with the PAT for the target repo owner'
         command gh $argv; return
     end
 
+    # Explicit opt-in: GH_PAT=classic gh … picks pat-classic regardless of repo owner
+    if set -q GH_PAT; and test -n "$GH_PAT"
+        set -l f $HOME/.local/share/gh-tokens/pat-$GH_PAT
+        if not test -r $f
+            echo "gh-wrapper: GH_PAT='$GH_PAT' but no PAT stored — run: gh-pat-add $GH_PAT" >&2
+            return 1
+        end
+        __gh_note "wrapping gh with PAT '$GH_PAT', selected by GH_PAT"
+        env GH_TOKEN=(cat $f) gh $argv; return
+    end
+
     set -l res (__gh_owner $argv)
     if test (count $res) -lt 2
         command gh $argv; return          # no repo context: gh --version, --help, etc.

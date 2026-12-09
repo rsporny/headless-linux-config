@@ -50,12 +50,16 @@ to any other command that turns out to be a fish function (`functions <name>` sh
   `core.hooksPath` / `.githooks/commit-msg`. midnight-node does; not every repo does.
 - Never push. Let **me** do the job.
 - Prefer fixup commits.
-- Always branch; never commit straight to `main`.
-- Mark AI-assisted work with an `Assisted-by: AGENT:MODEL` trailer, **not** `Co-authored-by`.
+- Always branch; never commit straight to `main`. Create branches with
+  `git switch --no-track -c <name> origin/main`: I rely on `push.autoSetupRemote`, which only
+  works on a branch with no upstream. Without `--no-track` the branch tracks `origin/main` and
+  my `git push` fails. Check that `git branch -vv` shows no `[origin/main]`.
+- Mark AI-assisted work with the generic trailer `Assisted-by: AI <noreply@ai-assistant>`
+  never name the tool or model, and never use `Co-authored-by`.
 
 ## This machine
 
-Ubuntu 24.04, aarch64 VM, accessed over SSH. Mixed linuxbrew + apt toolchains — brew usually
+Ubuntu 26.04, aarch64 VM, accessed over SSH. Mixed linuxbrew + apt toolchains — brew usually
 comes first on `PATH`.
 
 - Rust via `rustup` in `~/.cargo/bin` (added to fish PATH with `fish_add_path -U`); toolchains
