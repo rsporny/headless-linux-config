@@ -7,7 +7,8 @@ if status is-interactive
     abbr --add -- ll "ls -lha"
     abbr --add -- vim nvim
     abbr --add -- duu "du -h -d 1 | sort -hr"
-    direnv hook fish | source
+    # The hook hardcodes the versioned Cellar path, which brew upgrades delete; call direnv via PATH.
+    direnv hook fish | string replace -ar '"[^"]*/Cellar/direnv/[^"]*/direnv"' 'command direnv' | source
     fish_add_path ~/.local/bin  # osc52-copy and other user scripts
 
     function source_cwd --on-variable FISH_SOURCE_CWD
